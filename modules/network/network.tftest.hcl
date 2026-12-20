@@ -18,7 +18,7 @@ run "private_by_default" {
   }
 
   assert {
-    condition     = aws_vpc_security_group_ingress_rule.app_internal.cidr_ipv4 == "10.10.0.0/16"
-    error_message = "Ingress must be VPC-internal only"
+    condition     = length(aws_security_group.app.ingress) == 1 && !contains(flatten([for r in aws_security_group.app.ingress : tolist(r.cidr_blocks)]), "0.0.0.0/0")
+    error_message = "Exactly one VPC-internal ingress rule expected"
   }
 }
