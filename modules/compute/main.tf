@@ -5,6 +5,12 @@ resource "aws_launch_template" "app" {
   vpc_security_group_ids = var.security_group_ids
   tags                   = var.tags
 
+  # LocalStack echoes tags back as a tag_specifications block (emulator quirk),
+  # which shows up as perpetual false drift. Ignored on purpose.
+  lifecycle {
+    ignore_changes = [tag_specifications]
+  }
+
   metadata_options {
     http_tokens   = "required"
     http_endpoint = "enabled"

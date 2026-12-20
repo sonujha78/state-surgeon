@@ -18,3 +18,7 @@ logs:
 .PHONY: policy-test
 policy-test:
 	docker run --rm -v "$$PWD":/project -w /project openpolicyagent/conftest:v0.56.0 verify --policy policies
+
+.PHONY: drift
+drift:
+	./scripts/drift-check.sh
