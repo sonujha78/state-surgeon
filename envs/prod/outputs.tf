@@ -3,7 +3,7 @@ output "vpc_id" {
 }
 
 output "data_bucket" {
-  value = module.storage.bucket_id
+  value = module.data_store.bucket_id
 }
 
 output "queue_url" {

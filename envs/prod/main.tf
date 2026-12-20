@@ -14,7 +14,7 @@ module "network" {
   tags     = local.tags
 }
 
-module "storage" {
+module "data_store" {
   source      = "../../modules/storage"
   bucket_name = "${local.name}-data"
   tags        = local.tags
@@ -33,4 +33,10 @@ module "compute" {
   instance_type      = var.instance_type
   security_group_ids = [module.network.app_security_group_id]
   tags               = local.tags
+}
+
+# Module renamed from "storage" to "data_store": keep the same real resources.
+moved {
+  from = module.storage
+  to   = module.data_store
 }
