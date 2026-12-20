@@ -1,0 +1,52 @@
+name: plan
+
+on:
+  pull_request:
+    paths:
+      - "modules/**"
+      - "envs/**"
+      - "policies/**"
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [dev, staging, prod]
+    concurrency:
+      group: tf-${{ matrix.env }}
+      cancel-in-progress: false
+    services:
+      localstack:
+        image: localstack/localstack:3.8.1
+        ports:
+          - 4566:4566
+        env:
+          SERVICES: s3,dynamodb,iam,ec2,sqs,sns,secretsmanager,sts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - name: Wait for LocalStack
+        run: |
+          for i in $(seq 1 30); do
+            curl -sf localhost:4566/_localstack/health >/dev/null && exit 0
+            sleep 2
+          done
+          echo "LocalStack did not start" && exit 1
+      - name: Bootstrap state backend
+        run: |
+          terraform -chdir=bootstrap init -input=false
+          terraform -chdir=bootstrap apply -auto-approve -input=false
+      - name: Terraform plan
+        run: |
+          terraform -chdir=envs/${{ matrix.env }} init -input=false
+          terraform -chdir=envs/${{ matrix.env }} plan -input=false -out=tfplan
+          terraform -chdir=envs/${{ matrix.env }} show -json tfplan > plan-${{ matrix.env }}.json
+      - name: OPA policy check
+        run: |
+          docker run --rm -v "$PWD":/project -w /project \
+            openpolicyagent/conftest:v0.56.0 test --policy policies plan-${{ matrix.env }}.json
