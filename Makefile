@@ -14,3 +14,7 @@ status:
 
 logs:
 	docker compose logs -f localstack
+
+.PHONY: policy-test
+policy-test:
+	docker run --rm -v "$$PWD":/project -w /project openpolicyagent/conftest:v0.56.0 verify --policy policies

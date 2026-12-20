@@ -57,3 +57,12 @@ jobs:
         run: |
           pip install checkov
           checkov -d . --framework terraform --soft-fail
+
+  policy-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: OPA policy unit tests
+        run: |
+          docker run --rm -v "$PWD":/project -w /project \
+            openpolicyagent/conftest:v0.56.0 verify --policy policies
