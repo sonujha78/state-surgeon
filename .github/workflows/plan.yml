@@ -44,7 +44,7 @@ jobs:
       - name: Terraform plan
         run: |
           terraform -chdir=envs/${{ matrix.env }} init -input=false
-          terraform -chdir=envs/${{ matrix.env }} plan -input=false -out=tfplan
+          terraform -chdir=envs/${{ matrix.env }} plan -input=false -lock-timeout=5m -out=tfplan
           terraform -chdir=envs/${{ matrix.env }} show -json tfplan > plan-${{ matrix.env }}.json
       - name: OPA policy check
         run: |
