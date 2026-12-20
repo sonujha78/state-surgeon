@@ -1,0 +1,16 @@
+.PHONY: up down status logs
+
+up:
+	docker compose up -d
+	@echo "Waiting for LocalStack..."
+	@until curl -sf localhost:4566/_localstack/health >/dev/null; do sleep 2; done
+	@echo "LocalStack is ready"
+
+down:
+	docker compose down
+
+status:
+	docker compose ps
+
+logs:
+	docker compose logs -f localstack
