@@ -1,0 +1,59 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - uses: terraform-linters/setup-tflint@v4
+      - name: Format check
+        run: terraform fmt -recursive -check
+      - name: Validate modules and envs
+        run: |
+          for d in modules/* envs/*; do
+            [ -f "$d/versions.tf" ] || [ -f "$d/backend.tf" ] || continue
+            echo "==> $d"
+            terraform -chdir="$d" init -backend=false -input=false >/dev/null
+            terraform -chdir="$d" validate
+          done
+      - name: tflint
+        run: |
+          for d in modules/* envs/*; do
+            [ -d "$d" ] || continue
+            tflint --chdir="$d"
+          done
+
+  module-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - name: terraform test
+        run: |
+          for d in modules/*; do
+            [ -d "$d" ] || continue
+            echo "==> $d"
+            terraform -chdir="$d" init -backend=false -input=false >/dev/null
+            terraform -chdir="$d" test
+          done
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: checkov
+        run: |
+          pip install checkov
+          checkov -d . --framework terraform --soft-fail
