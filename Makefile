@@ -26,3 +26,7 @@ drift:
 .PHONY: state-backup
 state-backup:
 	./scripts/state-backup.sh
+
+.PHONY: secret-scan
+secret-scan:
+	./scripts/secret-scan.sh
