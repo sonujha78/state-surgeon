@@ -1,12 +1,12 @@
 variable "name" {
-  description = "Instance name"
+  description = "Launch template name"
   type        = string
 }
 
 variable "ami_id" {
   description = "AMI ID"
   type        = string
-  default     = "ami-12345678"
+  default     = "ami-ff0fea8310f3"
 }
 
 variable "instance_type" {
@@ -15,13 +15,8 @@ variable "instance_type" {
   default     = "t3.micro"
 }
 
-variable "subnet_id" {
-  description = "Subnet to launch into"
-  type        = string
-}
-
 variable "security_group_ids" {
-  description = "Security groups attached to the instance"
+  description = "Security groups attached to instances"
   type        = list(string)
 }
 

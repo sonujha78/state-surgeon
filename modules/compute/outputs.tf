@@ -1,7 +1,3 @@
-output "instance_id" {
-  value = aws_instance.app.id
-}
-
-output "private_ip" {
-  value = aws_instance.app.private_ip
+output "launch_template_id" {
+  value = aws_launch_template.app.id
 }
