@@ -49,3 +49,4 @@ terraform.rc
 *.bak
 .env
 .DS_Store
+modules/**/.terraform.lock.hcl
