@@ -22,3 +22,7 @@ policy-test:
 .PHONY: drift
 drift:
 	./scripts/drift-check.sh
+
+.PHONY: state-backup
+state-backup:
+	./scripts/state-backup.sh

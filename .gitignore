@@ -50,3 +50,4 @@ terraform.rc
 .env
 .DS_Store
 modules/**/.terraform.lock.hcl
+backups/
