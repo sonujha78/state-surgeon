@@ -1,0 +1,53 @@
+name: apply-env
+
+on:
+  workflow_call:
+    inputs:
+      env:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.env }}
+    concurrency:
+      group: tf-${{ inputs.env }}
+      cancel-in-progress: false
+    services:
+      localstack:
+        image: localstack/localstack:3.8.1
+        ports:
+          - 4566:4566
+        env:
+          SERVICES: s3,dynamodb,iam,ec2,sqs,sns,secretsmanager,sts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - name: Wait for LocalStack
+        run: |
+          for i in $(seq 1 30); do
+            curl -sf localhost:4566/_localstack/health >/dev/null && exit 0
+            sleep 2
+          done
+          echo "LocalStack did not start" && exit 1
+      - name: Bootstrap state backend
+        run: |
+          terraform -chdir=bootstrap init -input=false
+          terraform -chdir=bootstrap apply -auto-approve -input=false
+      - name: Plan
+        run: |
+          terraform -chdir=envs/${{ inputs.env }} init -input=false
+          terraform -chdir=envs/${{ inputs.env }} plan -input=false -lock-timeout=5m -out=tfplan
+          terraform -chdir=envs/${{ inputs.env }} show -json tfplan > plan.json
+      - name: OPA policy check
+        run: |
+          docker run --rm -v "$PWD":/project -w /project \
+            openpolicyagent/conftest:v0.56.0 test --policy policies plan.json
+      - name: Apply
+        run: terraform -chdir=envs/${{ inputs.env }} apply -input=false tfplan
+      - name: Post-apply drift check
+        run: terraform -chdir=envs/${{ inputs.env }} plan -input=false -detailed-exitcode

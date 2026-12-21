@@ -1,0 +1,30 @@
+name: apply
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "modules/**"
+      - "envs/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dev:
+    uses: ./.github/workflows/_apply-env.yml
+    with:
+      env: dev
+
+  staging:
+    needs: dev
+    uses: ./.github/workflows/_apply-env.yml
+    with:
+      env: staging
+
+  prod:
+    needs: staging
+    uses: ./.github/workflows/_apply-env.yml
+    with:
+      env: prod
